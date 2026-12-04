@@ -1,0 +1,114 @@
+========================================================================
+PYTHON JOURNAL - PROJECT NOTES & ROADMAP
+========================================================================
+
+WHAT'S IMPLEMENTED
+------------------
+
+[x] Authentication (auth.py)
+    - Salted password hashing and verification via bcrypt
+      (hash_password, verify_password).
+
+[x] Database Layer (database.py)
+    - SQLite (journal.db) with `users` and `entries` tables, UNIQUE
+      usernames, `created_at` timestamps, and ON DELETE CASCADE keys.
+    - Parameterized SQL queries throughout (safe from SQL injection).
+    - Operations: init_db, register_user, get_user, create_entry,
+      get_entries (sorted newest first).
+
+[x] CLI Interface (main.py)
+    - Logged-out menu: Register, Login, Exit.
+    - Logged-in menu: View all entries, Write new entry (with non-empty
+      validation), Logout.
+
+
+========================================================================
+WHAT STILL NEEDS TO BE DONE
+========================================================================
+
+1. PLANNED FEATURES (FROM README.md)
+------------------------------------
+
+[ ] Edit & Delete Entries
+    - Only Create and Read exist right now.
+    - Add `update_entry` and `delete_entry` in database.py.
+    - Display entry IDs or selection numbers in main.py.
+    - Optional: add an `updated_at` timestamp column.
+
+[ ] Tag System
+    - Add schema support (e.g., `tags` and `entry_tags` join tables).
+    - Add CLI prompts to attach/remove tags on entries.
+    - Add filtering to view entries by tag.
+
+[ ] True Local Data Security (Encryption at Rest)
+    - Login is password-protected, but titles/contents are currently
+      stored in plaintext inside journal.db.
+    - Encrypt title/content (e.g., with `cryptography.fernet` using a
+      key derived from the user's password via PBKDF2/Argon2, or via
+      SQLCipher).
+
+
+2. SMALL BUGS & ROUGH EDGES TO FIX EARLY
+----------------------------------------
+
+[ ] Password Input & Validation (main.py)
+    - Switch from visible `input()` to `getpass.getpass()`.
+    - Add a password confirmation prompt on registration.
+    - Block empty usernames and empty passwords during registration.
+
+[ ] Multi-Line Entries (main.py)
+    - `input()` currently stops at the first newline.
+    - Support multi-line input (e.g., read until a blank line / EOF,
+      or open `$EDITOR`).
+
+[ ] SQLite Foreign Keys Per Connection (database.py)
+    - `PRAGMA foreign_keys = ON` only lasts for the current connection.
+    - Move it into `get_connection()` so ON DELETE CASCADE is always
+      enforced.
+
+[ ] Dependency Management
+    - Add a `requirements.txt` (or `pyproject.toml`) for `bcrypt` and
+      any future packages.
+
+[ ] Fix .gitignore Typos
+    - Line 6: `___pycache__/` -> `__pycache__/`
+    - Line 3: `venvENV/` -> `venv/` and `ENV/`
+
+[ ] Minor Cleanup
+    - Remove unused `verify_password` import in database.py.
+    - Handle KeyboardInterrupt (Ctrl+C) and EOFError cleanly in main.py.
+    - Fix typos in README.md (`light weight`, `storge`, `passwowrd`)
+      and add setup/run instructions.
+
+
+3. NICE-TO-HAVE FEATURES (AFTER CORE IS DONE)
+---------------------------------------------
+
+[ ] Search & Filtering
+    - Search entries by keyword, date range, or tag.
+
+[ ] Automated Tests
+    - Replace the manual `if __name__ == "__main__"` test blocks in
+      auth.py and database.py with a pytest/unittest suite using a
+      temporary or in-memory SQLite DB.
+
+[ ] Account Management
+    - Change password (plan alongside encryption) and delete account.
+
+[ ] Export / Backup
+    - Export a user's journal to Markdown or JSON.
+
+[ ] UI Polish (Optional)
+    - Richer terminal formatting with `rich` or a full TUI with
+      `textual`.
+
+
+========================================================================
+SUGGESTED ORDER OF WORK
+========================================================================
+
+  1. Quick fixes + requirements.txt
+  2. Edit/delete + multi-line entries
+  3. Tag system
+  4. Encryption at rest
+  5. Search, tests, and polish
